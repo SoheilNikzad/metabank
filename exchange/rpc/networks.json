@@ -1,0 +1,35 @@
+{
+  "service": "Omega Pi (Ω·Π)",
+  "engine": "eRPC 0.5.0",
+  "snapshot": "2026-11-28",
+  "networks": [
+    {
+      "name": "Tokenomist Mainnet",
+      "chainId": 7686600,
+      "source": "local validator",
+      "path": "/main/evm/7686600",
+      "nativeSymbol": null,
+      "rpcVerified": true,
+      "opexRegistered": false
+    },
+    {
+      "name": "Tokenomist Testnet",
+      "chainId": 7686601,
+      "source": "local validator",
+      "path": "/main/evm/7686601",
+      "nativeSymbol": null,
+      "rpcVerified": true,
+      "opexRegistered": false
+    },
+    {
+      "name": "Polygon PoS Mainnet",
+      "chainId": 137,
+      "source": "PublicNode",
+      "path": "/main/evm/137",
+      "nativeSymbol": "POL",
+      "rpcVerified": true,
+      "readOnly": true,
+      "opexRegistered": false
+    }
+  ]
+}
