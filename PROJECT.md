@@ -9,7 +9,7 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-01 | Domain purchase | Order and provider activation confirmed; registry verification pending |
 | MB-02 | Cloudflare nameserver allocation | Complete |
 | MB-03 | Independent GitHub repository | Complete |
-| MB-04 | Transfer and publish V3 demo | Published; interactive browser testing pending |
+| MB-04 | Transfer and publish V3 demo | Complete — published over HTTPS; customer, admin, simulated transfer and mobile navigation browser checks passed |
 | MB-05 | Product landing page | Complete |
 | MB-06 | DNS propagation and Cloudflare activation | Pending domain registration visibility |
 | MB-07 | GitHub Pages, custom domain, HTTPS | Pages HTTPS live; custom domain pending |
@@ -23,3 +23,5 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-15 | Crypto ID (CID) service | Planned; architecture entry added |
 
 The CID service is distinct from `id.metabank.money`. No DNS or service activation for CID is claimed.
+
+Browser verification: published revision `ac01a92f651678858f2f094578b1b1f76eb0d818`. A mobile market-width overflow was corrected and the published revision passed all five mobile navigation checks with zero runtime and HTTP errors. Demo functionality remains simulated.
