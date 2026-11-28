@@ -21,7 +21,13 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-13 | Technical documentation | Planned |
 | MB-14 | Pitch deck 0.9.5 | Planned |
 | MB-15 | Crypto ID (CID) service | Planned; architecture entry added |
+| MB-16 | Pin OPEX sources and prepare deployment | Source versions verified; isolated checkout pending |
+| MB-17 | Deploy OPEX core, web application and admin panel on Omega | Planned; sandbox only |
+| MB-18 | Integrate Exchange with ID, accounting and MetaBank services | Planned |
+| MB-19 | Sandbox trading tests and API/MCP integration | Planned |
 
 The CID service is distinct from `id.metabank.money`. No DNS or service activation for CID is claimed.
 
 Browser verification: published revision `ac01a92f651678858f2f094578b1b1f76eb0d818`. A mobile market-width overflow was corrected and the published revision passed all five mobile navigation checks with zero runtime and HTTP errors. Demo functionality remains simulated.
+
+Exchange endpoint: `exchange.metabank.money`. No real assets, payment integrations, production accounts or public admin exposure.
