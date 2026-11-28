@@ -1,0 +1,16 @@
+window.env = {
+    REACT_APP_ENV: "staging",
+    REACT_APP_TITLE: "MetaBank Exchange",
+    REACT_APP_DESCRIPTION_CONTENT: "Private read-only exchange staging",
+    REACT_APP_API_BASE_URL: window.location.origin,
+    REACT_APP_LOGIN_CLIENT_ID: "",
+    REACT_APP_CLIENT_ID: "",
+    REACT_APP_CLIENT_SECRET: "",
+    REACT_APP_PRELOAD_LANG: "fa",
+    REACT_APP_LANGS_SUPPORT: "fa,en",
+    REACT_APP_DEFAULT_THEME: "DARK",
+    REACT_APP_SYSTEM_EMAIL_ADDRESS: "",
+    REACT_APP_REFERENCE_FIAT_CURRENCY: "",
+    REACT_APP_CALENDAR_TYPE: "JALALI",
+    REACT_APP_MOBILE_URL: ""
+};

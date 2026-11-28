@@ -1,0 +1,76 @@
+diff --git a/src/main/Browser/Browser.js b/src/main/Browser/Browser.js
+index 289d9b9..acf17fb 100644
+--- a/src/main/Browser/Browser.js
++++ b/src/main/Browser/Browser.js
+@@ -31,6 +31,7 @@ const Browser = () => {
+     const theme = useSelector((state) => state.global.theme)
+     const isLoading = useSelector((state) => state.global.isLoading)
+     const hasError = useSelector((state) => state.global.hasError)
++    const symbols = useSelector((state) => state.exchange.symbols)
+     const title = useSelector((state) => state.exchange.title)
+     const description = useSelector((state) => state.exchange.description)
+ 
+@@ -63,6 +64,27 @@ const Browser = () => {
+ 
+     if (hasError) return <FullWidthError/>
+ 
++    // Empty market data is a valid response, not an outage. Do not mount
++    // order components before an actual pair exists.
++    if (symbols.length === 0) {
++        const fa = i18n.language?.toLowerCase().startsWith("fa");
++        return <main dir={fa ? "rtl" : "ltr"} data-testid="empty-market" style={{
++            minHeight: "100vh", display: "grid", placeItems: "center",
++            background: "#101922", color: "#f5f7fa", padding: "24px", boxSizing: "border-box"
++        }}>
++            <section style={{width: "100%", maxWidth: 480, lineHeight: 1.8}}>
++                <h1 style={{fontSize: 28}}>{title || "MetaBank Exchange"}</h1>
++                <p>{fa ? "ارتباط با بازار برقرار است." : "Connected to the exchange."}</p>
++                <h2 style={{fontSize: 20}}>{fa ? "هنوز بازاری ثبت نشده است" : "No markets registered yet"}</h2>
++                <p>{fa ? "امکان معامله پس از ثبت دارایی‌ها و بازارها فراهم خواهد شد." : "Trading is unavailable until assets and markets are configured."}</p>
++                <button onClick={() => dispatch(loadConfig(query.get("impersonate")))} style={{
++                    padding: "10px 20px", borderRadius: 8, cursor: "pointer", border: 0,
++                    background: "#b5d7cf", color: "#101922"
++                }}>{fa ? "بررسی مجدد" : "Refresh"}</button>
++            </section>
++        </main>;
++    }
++
+     return (
+         <>
+             <Routes>
+diff --git a/src/main/main.js b/src/main/main.js
+index b05a64e..27bfd46 100644
+--- a/src/main/main.js
++++ b/src/main/main.js
+@@ -5,7 +5,7 @@ import Browser from "./Browser/Browser";
+ import Mobile from "./Mobile/Mobile";
+ 
+ const Main = ({baseURL}) => {
+-    return <Router basename={baseURL}>{isBrowser ? <Browser/> : <Mobile/>}</Router>
++    return <Router basename={baseURL}>{(isBrowser || !window.env.REACT_APP_MOBILE_URL) ? <Browser/> : <Mobile/>}</Router>
+ };
+ 
+ export default Main;
+\ No newline at end of file
+diff --git a/src/store/sagas/global.js b/src/store/sagas/global.js
+index 3bf4294..33d05b8 100644
+--- a/src/store/sagas/global.js
++++ b/src/store/sagas/global.js
+@@ -89,7 +89,7 @@ export function* loadConfig(action) {
+         } = yield call(axios.get, '/config/web/v1')
+ 
+         yield put(actions.setExchangeConfigs(configs));
+-        i18n.changeLanguage(language)
++        i18n.changeLanguage((language || configs.defaultLanguage || "en").toLowerCase())
+         appTheme = defaultTheme;
+ 
+     } catch (e) {
+@@ -129,7 +129,7 @@ export function* loadConfig(action) {
+ 
+         const activePair = yield call([localStorage, 'getItem'], 'activePair')
+         const lastActivePair = symbols.find(symbol => symbol.symbol === activePair)
+-        yield put(actions.setActivePair(lastActivePair || symbols[0]));
++        if (symbols.length) yield put(actions.setActivePair(lastActivePair || symbols[0]));
+ 
+     } catch (e) {
+         yield put(actions.setError(true))
