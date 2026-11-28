@@ -9,6 +9,7 @@ The V3 demo was imported from SoheilNikzad/soheil at commit 3774034fa72572c11675
 ## Architecture
 - metabank.money — product website
 - app.metabank.money — banking interface
+- exchange.metabank.money — MetaBank Exchange, powered by OPEX (planned sandbox)
 - id.metabank.money — identity
 - cid.metabank.money — Crypto ID (planned; separate from ID; integration to be defined)
 - demo.metabank.money — simulated demo
