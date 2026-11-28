@@ -1,3 +1,6 @@
 # OPEX core stage
 Uses the pinned upstream compose definition and official no-vault profiles for a private isolated sandbox. No changes to upstream code; no exposed host ports or real providers. The identity compose and derived stage compose run in the same project and internal network. The original smoke project remains separate. Current stage includes the matching engine, wallet, accounting, market, API, auth gateway, service discovery and dependencies. Upstream images are smoke-test artifacts, not builds of the locked commits.
 Run prepare.py with the upstream core directory and existing identity runtime directory. Use the resulting private core-stage.env and core-stage.yml with exchange/identity/compose.yml. Never commit generated private files. Check each actuator endpoint and discovery health before considering a service operational.
+
+## Wallet bootstrap
+Use wallet-migration.yml as a one-off job only for the isolated sandbox. Set OPEX_WALLET_MIGRATIONS to the locked wallet-persister-postgres migration directory, use the same private core-stage.env and Compose project. Confirm the database target and verify migration checksums against the deployed image. Stop wallet, run the official Flyway migrate then validate job, and restart wallet. Never run clean or alter production databases. See RESULTS.md for tested results.
