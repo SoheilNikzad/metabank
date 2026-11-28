@@ -88,11 +88,12 @@
     },
     {
       "file": "manifest.webmanifest",
-      "sha256": "739848194cbf68906f6d51e1bcc993c687f1de63e949253efba01e3fda7f47cd"
+      "sha256": "3450a54ee806d5a86fa8f8255b0b0785561b184fc519b1b93fc4d1b6a1f89da3"
     },
     {
       "file": "metabank-preview.html",
       "sha256": "806690ed268e6c17d729b70a3e18322a791d3ca0a9203dd00321f9d510a03034"
     }
-  ]
+  ],
+  "deployment_note": "Relative PWA scope for independent GitHub Pages deployment; original import preserved in prior commit."
 }
