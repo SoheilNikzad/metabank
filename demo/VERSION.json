@@ -72,7 +72,7 @@
     },
     {
       "file": "css/v3.css",
-      "sha256": "608f7e261e24498236dcfc9e1532c6d476588910d4e16576432f09cc086603a9"
+      "sha256": "231e455ffbf23adfd7ca3dd08a43e1ab830a73470b994b8d0abd45ee73776dd3"
     },
     {
       "file": "index.html",
@@ -95,5 +95,5 @@
       "sha256": "806690ed268e6c17d729b70a3e18322a791d3ca0a9203dd00321f9d510a03034"
     }
   ],
-  "deployment_note": "Relative PWA scope for independent GitHub Pages deployment; original import preserved in prior commit."
+  "deployment_note": "Relative PWA scope and mobile market overflow correction for independent deployment; original import preserved in prior commit."
 }
