@@ -1,0 +1,51 @@
+name: metabank-exchange-scanner-probe
+services:
+  postgres-scanner:
+    image: ghcr.io/opexdev/postgres-opex@sha256:17f95f5810d17c759b08b96b33d86626ba68a625a15dbabaacd30d17a4e5e39b
+    environment:
+      POSTGRES_USER: opex
+      POSTGRES_PASSWORD: "${SCANNER_DB_PASSWORD:?set private probe password}"
+      POSTGRES_DB: opex
+      POSTGRES_READ_ONLY_USER: opex_reader
+      POSTGRES_READ_ONLY_PASSWORD: "${SCANNER_READER_PASSWORD:?set private reader password}"
+    volumes:
+      - probe-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "opex"]
+      interval: 5s
+      retries: 10
+    networks:
+      - storage
+  scanner:
+    image: metabank-exchange-scanner:9ae8f36
+    environment:
+      JAVA_OPTS: -Xmx256m -XX:-UseContainerSupport
+      DB_IP_PORT: postgres-scanner
+      dbusername: opex
+      dbpassword: "${SCANNER_DB_PASSWORD:?set private probe password}"
+      CHAIN_NAME: tokenomist-testnet
+      RPC_ENDPOINT: http://172.21.0.1:4000/main/evm/7686601
+      SPRING_CONFIG_LOCATION: file:/probe/application.yml
+      SPRING_CLOUD_VAULT_ENABLED: "false"
+      SPRING_CLOUD_VAULT_FAIL_FAST: "false"
+      APP_INTERNAL_LIAISON_URL: http://127.0.0.1:9
+      PREFERENCES: /nonexistent-probe.yml
+      LOGGING_LEVEL_ROOT: INFO
+      LOGGING_LEVEL_CO_NILIN: INFO
+      LOGGING_LEVEL_REACTOR_NETTY_HTTP_CLIENT: INFO
+    volumes:
+      - "${SCANNER_PROBE_CONFIG:?set private config path}:/probe/application.yml:ro"
+    depends_on:
+      postgres-scanner:
+        condition: service_healthy
+    networks:
+      - storage
+      - core
+networks:
+  storage:
+    internal: true
+  core:
+    external: true
+    name: metabank-opex-core_default
+volumes:
+  probe-data:

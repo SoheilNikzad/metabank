@@ -65,3 +65,5 @@ Omega Pi RPC stage: Polygon PoS (137, POL) added to the original eRPC main proje
 Config compatibility check: official legacy Config and Redis Stack started in isolated probe; GET /web/v1 and health HTTP 200 after JVM compatibility flag. Legacy response schema differs from current core, so it was not connected. Official premium image retry timed out after 90 seconds. Probe stopped. Compatible Config and authorized market provisioning remain separate blockers. See exchange/config-stage/README.md.
 
 2026-11-28: MetaBank Exchange Config official Premium source 2bb482b built successfully; dedicated Redis and Config running, Consul registered, core and web gateway config endpoints HTTP 200. See exchange/config-stage/BUILD.md.
+
+2026-11-28: MB-18 — official Chain Scanner EVM source built; isolated scanner and database read probe on Omega healthy; real Tokenomist Testnet /block-number=847862 through Omega Pi. No deposit delivery enabled. Chain/asset registry, admin provisioning, signed webhook compatibility and receipt validation pending. See exchange/scanner-stage/README.md.
