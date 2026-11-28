@@ -30,6 +30,26 @@
       "rpcVerified": true,
       "readOnly": true,
       "opexRegistered": false
+    },
+    {
+      "name": "BNB Smart Chain Mainnet",
+      "chainId": 56,
+      "source": "PublicNode and BNB Chain",
+      "path": "/main/evm/56",
+      "nativeSymbol": "BNB",
+      "rpcVerified": true,
+      "readOnly": true,
+      "opexRegistered": false
+    },
+    {
+      "name": "TRON Mainnet",
+      "chainId": 728126428,
+      "source": "TronGrid Ethereum-compatible JSON-RPC",
+      "path": "/main/evm/728126428",
+      "nativeSymbol": "TRX",
+      "rpcVerified": true,
+      "readOnly": true,
+      "opexRegistered": false
     }
   ]
 }
