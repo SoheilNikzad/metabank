@@ -1,0 +1,9 @@
+{
+  "upstream": "https://github.com/opexdev",
+  "selection": "main HEAD checked 2026-11-28; not a tagged release",
+  "repositories": {
+    "core": "c246a3cf6d1662a2e6048fc7a247add3a91c767e",
+    "web-app": "80f728ed33ff4787b717ae3ffc5c502186805791",
+    "admin-panel": "78a00c7267a0e1c799a6dc70d6d4c0c35c063602"
+  }
+}
