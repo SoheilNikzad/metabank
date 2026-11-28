@@ -1,0 +1,120 @@
+# Isolated smoke test of official OPEX images, not a source-revision build.
+# Do not expose publicly or connect live funds.
+services:
+  kafka-1:
+    image: ghcr.io/opexdev/kafka:latest
+    hostname: kafka-1
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?set a sandbox cluster ID}
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+      KAFKA_ADVERTISED_LISTENERS: CLIENT://kafka-1:29092,EXTERNAL://kafka-1:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: CLIENT
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: "false"
+      KAFKA_OPTS: -javaagent:/opt/prometheus/jmx-exporter.jar=1234:/opt/prometheus/kafka-jmx-exporter.yml
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: CLIENT://kafka-1:29092,EXTERNAL://kafka-1:9092,CONTROLLER://kafka-1:29093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CLIENT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafka-1:/var/lib/kafka/data
+    mem_limit: 1200m
+  kafka-2:
+    image: ghcr.io/opexdev/kafka:latest
+    hostname: kafka-2
+    environment:
+      KAFKA_NODE_ID: "2"
+      KAFKA_PROCESS_ROLES: broker,controller
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?set a sandbox cluster ID}
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+      KAFKA_ADVERTISED_LISTENERS: CLIENT://kafka-2:29092,EXTERNAL://kafka-2:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: CLIENT
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: "false"
+      KAFKA_OPTS: -javaagent:/opt/prometheus/jmx-exporter.jar=1234:/opt/prometheus/kafka-jmx-exporter.yml
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: CLIENT://kafka-2:29092,EXTERNAL://kafka-2:9092,CONTROLLER://kafka-2:29093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CLIENT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafka-2:/var/lib/kafka/data
+    mem_limit: 1200m
+  kafka-3:
+    image: ghcr.io/opexdev/kafka:latest
+    hostname: kafka-3
+    environment:
+      KAFKA_NODE_ID: "3"
+      KAFKA_PROCESS_ROLES: broker,controller
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:?set a sandbox cluster ID}
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+      KAFKA_ADVERTISED_LISTENERS: CLIENT://kafka-3:29092,EXTERNAL://kafka-3:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: CLIENT
+      KAFKA_UNCLEAN_LEADER_ELECTION_ENABLE: "false"
+      KAFKA_OPTS: -javaagent:/opt/prometheus/jmx-exporter.jar=1234:/opt/prometheus/kafka-jmx-exporter.yml
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: CLIENT://kafka-3:29092,EXTERNAL://kafka-3:9092,CONTROLLER://kafka-3:29093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CLIENT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafka-3:/var/lib/kafka/data
+    mem_limit: 1200m
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis:/data
+    mem_limit: 256m
+  matching-engine:
+    image: ghcr.io/opexdev/matching-engine:latest
+    environment:
+      JAVA_OPTS: -Xmx256m
+      KAFKA_IP_PORT: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      REDIS_HOST: redis
+      SYMBOLS: BTC_USDT,ETH_USDT
+      CUSTOM_MESSAGE_URL: http://localhost
+      CUSTOM_MESSAGE_ENABLED: "false"
+      CUSTOM_USER_LANGUAGE_ENABLED: "false"
+    depends_on: [kafka-1, kafka-2, kafka-3, redis]
+    mem_limit: 768m
+  web-app:
+    image: ghcr.io/opexdev/web-app:latest
+    environment:
+      ENV: development
+      APP_TITLE: MetaBank Exchange
+      DESCRIPTION: Isolated OPEX sandbox
+      API_BASE_URL: http://127.0.0.1:18194
+      CLIENT_ID: sandbox
+      CLIENT_SECRET: not-a-real-secret
+      PRELOAD_LANG: en
+      LANGS_SUPPORT: en,fa
+      DEFAULT_THEME: light
+      REGISTER_EMAIL_ADDRESS: sandbox@example.invalid
+      REFERENCE_FIAT_CURRENCY: USDT
+      CALENDAR_TYPE: gregorian
+    ports:
+      - "127.0.0.1:18080:80"
+    mem_limit: 256m
+  admin-panel:
+    image: ghcr.io/opexdev/admin-panel:latest
+    environment:
+      APP_TITLE: MetaBank Exchange Admin
+      DESCRIPTION: Isolated OPEX sandbox
+      API_BASE_URL: http://127.0.0.1:18194
+      FRONT_URL: http://127.0.0.1:18080
+      CLIENT_ID: sandbox
+      CLIENT_SECRET: not-a-real-secret
+      CALENDAR_TYPE: gregorian
+    ports:
+      - "127.0.0.1:18081:80"
+    mem_limit: 256m
+networks:
+  default:
+    internal: true
+volumes:
+  kafka-1:
+  kafka-2:
+  kafka-3:
+  redis:
