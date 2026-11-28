@@ -21,3 +21,6 @@ The V3 demo was imported from SoheilNikzad/soheil at commit 3774034fa72572c11675
 Static site and demo: GitHub Pages. Runtime deployment target: Omega. DNS: Cloudflare. Planned endpoints are not represented as operational.
 
 The current demo uses simulated data and does not execute real financial transactions.
+
+## Product interface
+The public portal, ID and APP are separate paths in the current GitHub Pages preview: /, /id/, /app/. The original /demo/ remains the historical testing route. Outfit and Vazirmatn are locally hosted. The ID flow uses only known sample credentials and tab-scoped browser session storage; it is not secure authentication or cross-domain SSO. Actual identity, OIDC, DNS and custom-domain routing are pending.

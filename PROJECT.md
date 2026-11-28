@@ -10,10 +10,10 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-02 | Cloudflare nameserver allocation | Complete |
 | MB-03 | Independent GitHub repository | Complete |
 | MB-04 | Transfer and publish V3 demo | Complete — published over HTTPS; customer, admin, simulated transfer and mobile navigation browser checks passed |
-| MB-05 | Product landing page | Complete |
+| MB-05 | Product landing page | Redesigned public portal; browser verification pending |
 | MB-06 | DNS propagation and Cloudflare activation | Pending domain registration visibility |
 | MB-07 | GitHub Pages, custom domain, HTTPS | Pages HTTPS live; custom domain pending |
-| MB-08 | ID service | Planned |
+| MB-08 | ID service | Partial — separate ID and APP preview; real authentication and SSO pending |
 | MB-09 | MCP deployment | Pending recovery and validation of V0.1 |
 | MB-10 | API and eRPC integration | Planned |
 | MB-11 | Explorer | Planned |

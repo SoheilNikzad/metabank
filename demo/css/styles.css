@@ -18,7 +18,7 @@
   --radius: 18px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Vazirmatn, sans-serif; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Outfit,Vazirmatn,sans-serif; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
@@ -168,7 +168,7 @@ body { -webkit-font-smoothing:antialiased; }
 .brand { gap:11px; }
 .brand-mark,.login-visual .brand-mark,.sidebar .brand-mark { flex-shrink:0;width:42px;height:42px;border:0;border-radius:0;background:#fff url('../assets/deck-cover.png') 50% 9.03% / 477.6% 238.8%;box-shadow:none; }
 .brand-name { display:flex;flex-direction:column;line-height:1.4;font-size:21px; }
-.brand-name small { font-family:Comfortaa,sans-serif;font-size:10px;letter-spacing:.6px;font-weight:500;margin-top:3px; }
+.brand-name small { font-family:Outfit,sans-serif;font-size:10px;letter-spacing:.6px;font-weight:500;margin-top:3px; }
 .btn { border-radius:9px; }
 .btn-primary { background:#1155cc;box-shadow:none; }
 .btn-primary:hover { background:#0c43a6; }
@@ -188,7 +188,7 @@ body { -webkit-font-smoothing:antialiased; }
 .hero-identity { display:flex;flex-direction:column;align-items:center;margin:0 0 40px;gap:24px; }
 .hero-symbol { width:150px;height:150px;background:url('../assets/deck-cover.png') 50% 9.03% / 477.6% 238.8%; }
 .hero-wordmark { width:100%;aspect-ratio:1430/205;background:url('../assets/deck-cover.png') 50% 68.9% / 111.89% auto; }
-.brand-tagline { font-family:Comfortaa,sans-serif;font-size:clamp(11px,1.3vw,19px);letter-spacing:-.4px;margin-top:-8px; }
+.brand-tagline { font-family:Outfit,sans-serif;font-size:clamp(11px,1.3vw,19px);letter-spacing:-.4px;margin-top:-8px; }
 .visual-foot { color:#777;font-size:11px; }
 .login-panel { background:#fafafa;padding:48px; }
 .login-box { max-width:390px; }

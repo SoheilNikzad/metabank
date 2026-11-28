@@ -64,15 +64,15 @@
     },
     {
       "file": "css/fonts.css",
-      "sha256": "25bdebb3ca16790421f66a13af9f8e1606f057276279bd4cbb0ec26fa472ab20"
+      "sha256": "f7a0ea2b5eddf140253ff453608ae75069e72f16de373969999bd49eefc4e6ba"
     },
     {
       "file": "css/styles.css",
-      "sha256": "b043041694cf19aa2138637cebbab30b705640d5de10b11ec1b434a4385c3321"
+      "sha256": "7dc97e2b7cc5b5aec305041c80a838bbc6a373c27bf04e83a7c5c1e6fc441349"
     },
     {
       "file": "css/v3.css",
-      "sha256": "231e455ffbf23adfd7ca3dd08a43e1ab830a73470b994b8d0abd45ee73776dd3"
+      "sha256": "fdc7e0f40cf45de567e860fa2f4af7b68f813a25a39607b3ff43a996a41a2713"
     },
     {
       "file": "index.html",
@@ -93,6 +93,14 @@
     {
       "file": "metabank-preview.html",
       "sha256": "806690ed268e6c17d729b70a3e18322a791d3ca0a9203dd00321f9d510a03034"
+    },
+    {
+      "file": "assets/fonts/Outfit-variable.ttf",
+      "sha256": "fc7287273e66929776e2ba54f144fe699080bec29f61bf649d70d871468aeade"
+    },
+    {
+      "file": "assets/fonts/Outfit-OFL.txt",
+      "sha256": "c676351bf8576b9aba743cd5eaa8c0e7ee0d51f805d720447b4df4ddb6a2e416"
     }
   ],
   "deployment_note": "Relative PWA scope and mobile market overflow correction for independent deployment; original import preserved in prior commit."
