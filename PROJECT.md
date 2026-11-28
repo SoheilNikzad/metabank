@@ -27,8 +27,8 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-19 | Sandbox trading tests and API/MCP integration | Planned |
 | MB-20 | Recover P2P DEX source | Partial — original HTML and ABI located in SoheilNikzad/soheil/p2pdex; audit and import pending |
 | MB-21 | Rebrand P2P DEX and test on sandbox | Planned |
-| MB-22 | Four-market navigation | UI implemented and local browser checks passed; public release verification pending |
-| MB-23 | Separate MetaBank Admin preview | UI implemented and local browser checks passed; public release verification pending |
+| MB-22 | Four-market navigation | Complete — all four preview destinations verified on published mobile site; real trading remains pending |
+| MB-23 | Separate MetaBank Admin preview | Complete — independent /admin/ route and sample ID flow verified; real authorization remains pending |
 | MB-24 | Integrate OPEX admin navigation and functions | Partial — existing OPEX menu mapped into unified UI; live APIs and authorized access pending |
 | MB-25 | OTC CEX capability audit and upstream module contribution if needed | Planned |
 | MB-26 | OTC DEX / Swap capability audit and upstream module contribution if needed | Planned |
@@ -47,3 +47,5 @@ UI verification: published revision `93fc94276a0e41be5d23fc15c5766f9f2799e3c9`. 
 ## Approved architecture and current priorities
 
 All four market modules are intended to be delivered under OPEX. Only existing OPEX functionality may be described as such today. RAAKH P2P DEX is a candidate contribution, not yet an accepted OPEX module. Preserve upstream core and official API, identity, accounting and wallet boundaries. Priorities: domain registration follow-up (MB-06/07); verify unified UI (MB-22/23/24); protected OPEX frontend access and complete deployment (MB-17); P2P DEX source audit (MB-20/21); capability gap analysis and contributions (MB-25/26/29); integration contract and tests (MB-18/19/27/28). Other existing tasks remain open.
+
+Verification: published UI revision `2f5e1b3a009989ab2a1bc254f269024288ade006`: all four market destinations at 390 px, independent admin route and thirteen admin destinations at 1366 px passed with zero captured JS and HTTP errors. A combined local test timed out during navigation; isolated local and published tests passed. Existing OPEX source trees remain clean. DNS still NXDOMAIN and RDAP 404 at the last check. Historical V3 remains available at /demo/; the main market now presents module status rather than simulated orders.
