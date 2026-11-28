@@ -6,7 +6,7 @@ no_vault=yaml.safe_load((src/'docker-compose.no-vault.yml').read_text())['servic
 identity=dict(x.split('=',1) for x in (rt/'.env').read_text().splitlines() if x)
 realm=json.loads((rt/'realms/opex-realm.json').read_text())
 clients={c['clientId']:c.get('secret','') for c in realm['clients']}
-target=['kafka-1','kafka-2','kafka-3','redis','redis-cache','consul','postgres-accountant','postgres-eventlog','postgres-matching-gateway','postgres-market','postgres-api','postgres-wallet','accountant','eventlog','matching-engine','matching-gateway','market','wallet','api','auth-gateway']
+target=['kafka-1','kafka-2','kafka-3','redis','redis-cache','consul','postgres-accountant','postgres-eventlog','postgres-matching-gateway','postgres-market','postgres-api','postgres-wallet','postgres-bc-gateway','accountant','eventlog','matching-engine','matching-gateway','market','wallet','api','auth-gateway','bc-gateway']
 services={}
 for name in target:
     s=base['services'][name]
@@ -16,14 +16,14 @@ for name in target:
     if isinstance(env,list):env=dict(v.split('=',1) for v in env if '=' in v)
     if name in no_vault:
         env.update(dict(v.split('=',1) for v in no_vault[name]['environment']))
-    if name in ['accountant','eventlog','matching-gateway','market','wallet','api']:
+    if name in ['accountant','eventlog','matching-gateway','market','wallet','api','bc-gateway']:
         env.update({'SPRING_CLOUD_VAULT_ENABLED':'false','SPRING_CLOUD_BOOTSTRAP_ENABLED':'false','SPRING_CLOUD_CONSUL_CONFIG_ENABLED':'false','dbusername':'opex','dbpassword':'${DB_PASS}','VAULT_HOST':'disabled','CUSTOM_MESSAGE_URL':'http://disabled.invalid','CUSTOM_MESSAGE_ENABLED':'false','CUSTOM_USER_LANGUAGE_ENABLED':'false'})
     if 'JAVA_OPTS' in env:env['JAVA_OPTS']=re.sub(r' -agentlib:jdwp=\S+','',env['JAVA_OPTS'])
     if name.startswith('kafka-'):env['KAFKA_HEAP_OPTS']='-Xms256m -Xmx512m'
     if name in ['matching-engine','matching-gateway','wallet']:env['SYMBOLS']='BTC_USDT,ETH_USDT'
     if name=='consul':s['image']='hashicorp/consul:latest';s['command']=['agent','-dev','-client=0.0.0.0']
     s['environment']=env
-    s['mem_limit']='1200m' if name.startswith('kafka-') or name in ['api','wallet','market','accountant'] else '768m' if name in ['eventlog','matching-gateway','matching-engine','auth-gateway'] else '512m'
+    s['mem_limit']='1200m' if name.startswith('kafka-') or name in ['api','wallet','market','accountant'] else '768m' if name in ['eventlog','matching-gateway','matching-engine','auth-gateway','bc-gateway'] else '512m'
     # Existing Keycloak is supplied by the separate identity Compose file.
     services[name]=s
 volumes={v.split(':',1)[0] for s in services.values() for v in s.get('volumes',[]) if isinstance(v,str) and not v.startswith(('.','/'))}
