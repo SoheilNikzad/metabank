@@ -1,0 +1,42 @@
+# OPEX identity sandbox, matching upstream service names and database contract.
+# No host ports; no real credentials or external providers.
+services:
+  postgres-keycloak:
+    image: ghcr.io/opexdev/postgres-opex:latest
+    environment:
+      POSTGRES_USER: opex
+      POSTGRES_DB: opex
+      POSTGRES_PASSWORD: ${DB_PASS:?}
+      POSTGRES_READ_ONLY_USER: opex_reader
+      POSTGRES_READ_ONLY_PASSWORD: ${DB_READ_ONLY_PASS:?}
+    volumes:
+      - keycloak-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "opex", "-d", "opex"]
+      interval: 5s
+      retries: 20
+    mem_limit: 512m
+  keycloak:
+    image: ghcr.io/opexdev/keycloak:latest
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: sandbox-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_PANEL_PASSWORD:?}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/opex
+      KC_DB_USERNAME: opex
+      KC_DB_PASSWORD: ${DB_PASS:?}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx768m"
+    volumes:
+      - "${SANDBOX_REALMS_DIR:?}:/opt/keycloak/data/import:ro"
+    command: ["start-dev", "--import-realm", "--features=admin-fine-grained-authz,token-exchange,scripts", "--log-level=INFO"]
+    depends_on:
+      postgres-keycloak:
+        condition: service_healthy
+    mem_limit: 1536m
+networks:
+  default:
+    internal: true
+volumes:
+  keycloak-data:
