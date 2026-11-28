@@ -22,16 +22,16 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-14 | Pitch deck 0.9.5 | Planned |
 | MB-15 | Crypto ID (CID) service | Planned; architecture entry added |
 | MB-16 | Pin OPEX sources and prepare deployment | Complete — all three official revisions cloned and verified; sandbox Compose validated |
-| MB-17 | Deploy OPEX core, web application and admin panel on Omega | Partial — seven smoke containers plus two isolated OPEX identity containers running; matching engine, frontend HTTP, PostgreSQL and OIDC discovery verified; full core and pinned-source builds pending |
+| MB-17 | Deploy OPEX core, web application and admin panel on Omega | Partial — core stage has API, market, accountant, matching gateway/engine, auth gateway and eventlog healthy; wallet blocked by missing schema; other core services and end-to-end orders pending; original seven-container smoke stack preserved |
 | MB-18 | Integrate Exchange with ID, accounting and MetaBank services via official OPEX interfaces | Planned — preserve OPEX services, data ownership and upgrade compatibility |
 | MB-19 | Sandbox trading tests and API/MCP integration | Planned |
 | MB-20 | Recover P2P DEX source | Complete — original HTML and ABI imported byte-for-byte; preliminary frontend audit recorded; contract review remains MB-21 |
-| MB-21 | Rebrand P2P DEX and test on sandbox | Planned |
+| MB-21 | Rebrand P2P DEX and test on sandbox | Partial — branded preview published and mobile-tested; wallet and order actions disabled pending contract/network verification |
 | MB-22 | Four-market navigation | Complete — all four preview destinations verified on published mobile site; real trading remains pending |
 | MB-23 | Separate MetaBank Admin preview | Complete — independent /admin/ route and sample ID flow verified; real authorization remains pending |
 | MB-24 | Integrate OPEX admin navigation and functions | Partial — existing OPEX menu mapped into unified UI; live APIs and authorized access pending |
-| MB-25 | OTC CEX capability audit and upstream module contribution if needed | Partial — official OTC Compose, currency graph, rate models and tests identified; functionality and dependencies still need validation |
-| MB-26 | OTC DEX / Swap capability audit and upstream module contribution if needed | Planned |
+| MB-25 | OTC CEX capability audit and upstream module contribution if needed | Partial — official OTC Compose, rate graph, OTC controller and wallet-based swap reserve/finalize identified; runtime validation pending |
+| MB-26 | OTC DEX / Swap capability audit and upstream module contribution if needed | Partial — existing OPEX swap routes use authenticated internal wallets; decentralized on-chain settlement not verified |
 | MB-27 | Integration Management | Partial — navigation and status pages only; service registry and health integration pending |
 | MB-28 | Accounting, identity and permissions interoperability | Planned — use documented interfaces, no replacement of OPEX core |
 | MB-29 | OPEX contribution and upstream upgrade workflow | Plan documented; no upstream submission or acceptance yet |
@@ -53,3 +53,5 @@ Verification: published UI revision `2f5e1b3a009989ab2a1bc254f269024288ade006`: 
 Identity stage: OPEX Keycloak 26.1.5 realm import and internal OIDC discovery succeeded; readiness HTTP 200 with database UP. Separate private sandbox configuration, no published ports or real account integration. Original OPEX repos unchanged. P2P source retained as non-executable text pending contract checks.
 
 Additional identity test: OPEX sandbox service account `opex-api-key` successfully obtained an access token (HTTP 200); issuer and authorized client claims matched. No token or secret was logged. This is not a user-login or signature verification test.
+
+Core stage verification: API /actuator/health and /opex/v1/market/pair returned HTTP 200 (empty pair list); currency/basic-data returned HTTP 500 because wallet was not available. Wallet image contains official Flyway migrations, but the sandbox wallet schema remained empty and service restarted. Migration execution was not completed. Official upstream source trees unchanged. No order test, user-login integration, or external access claimed. P2P preview /p2p/ passed mobile link/navigation/fonts and disabled transaction checks with zero captured JS/HTTP errors. Existing Solidity source not present in the original site repository; no contract safety assertion. MCP V0.1 artifact not located in the searched repository/server/Library results. DNS still NXDOMAIN.
