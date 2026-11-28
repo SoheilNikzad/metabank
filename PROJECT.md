@@ -10,10 +10,10 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-02 | Cloudflare nameserver allocation | Complete |
 | MB-03 | Independent GitHub repository | Complete |
 | MB-04 | Transfer and publish V3 demo | Complete — published over HTTPS; customer, admin, simulated transfer and mobile navigation browser checks passed |
-| MB-05 | Product landing page | Redesigned public portal; browser verification pending |
+| MB-05 | Product landing page | Complete — approved responsive portal redesigned and verified on GitHub Pages |
 | MB-06 | DNS propagation and Cloudflare activation | Pending domain registration visibility |
 | MB-07 | GitHub Pages, custom domain, HTTPS | Pages HTTPS live; custom domain pending |
-| MB-08 | ID service | Partial — separate ID and APP preview; real authentication and SSO pending |
+| MB-08 | ID service | Partial — separate ID and APP preview published; sample login, logout and tab session verified; real authentication and cross-domain SSO pending |
 | MB-09 | MCP deployment | Pending recovery and validation of V0.1 |
 | MB-10 | API and eRPC integration | Planned |
 | MB-11 | Explorer | Planned |
@@ -31,3 +31,5 @@ The CID service is distinct from `id.metabank.money`. No DNS or service activati
 Browser verification: published revision `ac01a92f651678858f2f094578b1b1f76eb0d818`. A mobile market-width overflow was corrected and the published revision passed all five mobile navigation checks with zero runtime and HTTP errors. Demo functionality remains simulated.
 
 Exchange endpoint: `exchange.metabank.money`. No real assets, payment integrations, production accounts or public admin exposure.
+
+UI verification: published revision `93fc94276a0e41be5d23fc15c5766f9f2799e3c9`. Separate public portal, ID and APP; locally hosted Outfit and Vazirmatn. Chromium checks on the published site passed for the mobile portal and product grid, five mobile navigation tabs, business workspace and session reload, logout, desktop admin, simulated transfer, and Exchange/registration/recovery status pages. Some combined test runs timed out; targeted reruns passed. Real registration, recovery, SSO and custom-domain routing remain pending. V3 testing route retained. Exchange deployment unchanged.
