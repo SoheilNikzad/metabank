@@ -13,7 +13,7 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-05 | Product landing page | Complete — approved responsive portal redesigned and verified on GitHub Pages |
 | MB-06 | DNS propagation and Cloudflare activation | Pending domain registration visibility |
 | MB-07 | GitHub Pages, custom domain, HTTPS | Pages HTTPS live; custom domain pending |
-| MB-08 | ID service | Partial — published ID preview plus isolated OPEX Keycloak/PostgreSQL running; realm import, readiness and OIDC discovery verified; official Panel v2 login UI and CAPTCHA service live internally; authorized user login, server-side CAPTCHA enforcement, real APP integration and cross-domain SSO pending |
+| MB-08 | ID service | Partial — published ID preview plus isolated OPEX Keycloak/PostgreSQL running; realm import, readiness and OIDC discovery verified; official Panel v2 login UI and CAPTCHA service live internally; authorized user login, real APP integration and cross-domain SSO pending |
 | MB-09 | MCP deployment | Pending recovery and validation of V0.1 |
 | MB-10 | API and eRPC integration | Partial — Ω·Π (Omega Pi) eRPC serves Tokenomist mainnet/testnet and read-only Polygon; all three verified from OPEX BC Gateway container; BSC, TRON and RAAKH Devnet subsequently added read-only; registry integration pending |
 | MB-11 | Explorer | Planned |
@@ -69,3 +69,5 @@ Config compatibility check: official legacy Config and Redis Stack started in is
 2026-11-28: MB-18 — official Chain Scanner EVM source built; isolated scanner and database read probe on Omega healthy; real Tokenomist Testnet /block-number=847862 through Omega Pi. No deposit delivery enabled. Chain/asset registry, admin provisioning, signed webhook compatibility and receipt validation pending. See exchange/scanner-stage/README.md.
 
 2026-11-28: MB-08/17/24 — official OPEX Panel v2 (7c3310c) built with MetaBank branding and deployed in private staging; eight database migrations passed. Six new containers active including official Premium CAPTCHA. Market/config GET 200, anonymous admin GET 401, mutation POST 403, unknown route 403, CAPTCHA generation 200, login 200 and unauthenticated dashboard redirect 302. Existing Auth Gateway CAPTCHA_ENABLED=false unchanged. Real admin authentication, enforcement of CAPTCHA and secure access remain pending. No financial writes or network registration. See exchange/panel-v2/README.md.
+
+2026-11-28: MB-08/24 — server-side CAPTCHA enforcement enabled in existing Auth Gateway, recreated only that service. Health recovered; invalid CAPTCHA proof returned HTTP 400 InvalidCaptcha (10001). Authorized self-test admin account remains pending: execution tool rejected the account provisioning request before execution. No new account or role granted. Panel remains internal, financial writes blocked.
