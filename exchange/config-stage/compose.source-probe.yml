@@ -1,0 +1,24 @@
+name: metabank-exchange-config-probe
+services:
+  redis-config:
+    image: redis/redis-stack@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+    volumes:
+      - source-probe-data:/data
+    mem_limit: 512m
+  config:
+    image: metabank-exchange-config:2bb482b
+    environment:
+      JAVA_OPTS: -Xmx256m -XX:-UseContainerSupport
+      REDIS_HOST: redis://redis-config:6379
+      SPRING_CLOUD_BUS_ENABLED: "false"
+      SPRING_CLOUD_CONSUL_ENABLED: "false"
+      SPRING_CLOUD_CONSUL_DISCOVERY_ENABLED: "false"
+      SPRING_CLOUD_CONSUL_CONFIG_ENABLED: "false"
+    depends_on:
+      - redis-config
+    mem_limit: 768m
+networks:
+  default:
+    internal: true
+volumes:
+  source-probe-data:

@@ -1,0 +1,35 @@
+name: metabank-exchange-config
+services:
+  redis-config:
+    image: redis/redis-stack@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+    volumes:
+      - config-data:/data
+    mem_limit: 512m
+    restart: unless-stopped
+    networks:
+      - config-data
+  config:
+    image: metabank-exchange-config:2bb482b-metabank
+    environment:
+      JAVA_OPTS: -Xmx256m -XX:-UseContainerSupport
+      REDIS_HOST: redis://redis-config:6379
+      CONSUL_HOST: consul
+      SPRING_CLOUD_BUS_ENABLED: "false"
+      SPRING_CLOUD_CONSUL_CONFIG_ENABLED: "false"
+      SPRING_CLOUD_CONSUL_DISCOVERY_IP_ADDRESS: "${CONFIG_CORE_IP:?set internal Config service IP}"
+    depends_on:
+      - redis-config
+    mem_limit: 768m
+    restart: unless-stopped
+    networks:
+      core:
+        ipv4_address: "${CONFIG_CORE_IP:?set internal Config service IP}"
+      config-data: {}
+networks:
+  core:
+    external: true
+    name: metabank-opex-core_default
+  config-data:
+    internal: true
+volumes:
+  config-data:
