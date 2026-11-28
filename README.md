@@ -9,6 +9,7 @@ The V3 demo was imported from SoheilNikzad/soheil at commit 3774034fa72572c11675
 ## Architecture
 - metabank.money — product website
 - app.metabank.money — banking interface
+- admin.metabank.money — unified administration (preview only)
 - exchange.metabank.money — MetaBank Exchange, powered by OPEX (planned sandbox)
 - id.metabank.money — identity
 - cid.metabank.money — Crypto ID (planned; separate from ID; integration to be defined)
@@ -24,3 +25,6 @@ The current demo uses simulated data and does not execute real financial transac
 
 ## Product interface
 The public portal, ID and APP are separate paths in the current GitHub Pages preview: /, /id/, /app/. The original /demo/ remains the historical testing route. Outfit and Vazirmatn are locally hosted. The ID flow uses only known sample credentials and tab-scoped browser session storage; it is not secure authentication or cross-domain SSO. Actual identity, OIDC, DNS and custom-domain routing are pending.
+
+## Exchange and administration
+Four market modules: P2P CEX, OTC CEX, P2P DEX, OTC DEX (Swap). OPEX is the intended common upstream; missing capabilities are candidates for upstream contributions, not claimed as official modules. OPEX remains an independent service architecture. The /admin/ preview shares the ID sample flow and combines menu navigation; it is not real authentication or access to live OPEX data. See exchange/UPSTREAM.md.

@@ -23,8 +23,18 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-15 | Crypto ID (CID) service | Planned; architecture entry added |
 | MB-16 | Pin OPEX sources and prepare deployment | Complete — all three official revisions cloned and verified; sandbox Compose validated |
 | MB-17 | Deploy OPEX core, web application and admin panel on Omega | Partial — seven isolated containers running; matching engine healthy, both frontend HTTP checks passed; full core and pinned-source builds pending |
-| MB-18 | Integrate Exchange with ID, accounting and MetaBank services | Planned |
+| MB-18 | Integrate Exchange with ID, accounting and MetaBank services via official OPEX interfaces | Planned — preserve OPEX services, data ownership and upgrade compatibility |
 | MB-19 | Sandbox trading tests and API/MCP integration | Planned |
+| MB-20 | Recover P2P DEX source | Partial — original HTML and ABI located in SoheilNikzad/soheil/p2pdex; audit and import pending |
+| MB-21 | Rebrand P2P DEX and test on sandbox | Planned |
+| MB-22 | Four-market navigation | UI implemented and local browser checks passed; public release verification pending |
+| MB-23 | Separate MetaBank Admin preview | UI implemented and local browser checks passed; public release verification pending |
+| MB-24 | Integrate OPEX admin navigation and functions | Partial — existing OPEX menu mapped into unified UI; live APIs and authorized access pending |
+| MB-25 | OTC CEX capability audit and upstream module contribution if needed | Planned |
+| MB-26 | OTC DEX / Swap capability audit and upstream module contribution if needed | Planned |
+| MB-27 | Integration Management | Partial — navigation and status pages only; service registry and health integration pending |
+| MB-28 | Accounting, identity and permissions interoperability | Planned — use documented interfaces, no replacement of OPEX core |
+| MB-29 | OPEX contribution and upstream upgrade workflow | Plan documented; no upstream submission or acceptance yet |
 
 The CID service is distinct from `id.metabank.money`. No DNS or service activation for CID is claimed.
 
@@ -33,3 +43,7 @@ Browser verification: published revision `ac01a92f651678858f2f094578b1b1f76eb0d8
 Exchange endpoint: `exchange.metabank.money`. No real assets, payment integrations, production accounts or public admin exposure.
 
 UI verification: published revision `93fc94276a0e41be5d23fc15c5766f9f2799e3c9`. Separate public portal, ID and APP; locally hosted Outfit and Vazirmatn. Chromium checks on the published site passed for the mobile portal and product grid, five mobile navigation tabs, business workspace and session reload, logout, desktop admin, simulated transfer, and Exchange/registration/recovery status pages. Some combined test runs timed out; targeted reruns passed. Real registration, recovery, SSO and custom-domain routing remain pending. V3 testing route retained. Exchange deployment unchanged.
+
+## Approved architecture and current priorities
+
+All four market modules are intended to be delivered under OPEX. Only existing OPEX functionality may be described as such today. RAAKH P2P DEX is a candidate contribution, not yet an accepted OPEX module. Preserve upstream core and official API, identity, accounting and wallet boundaries. Priorities: domain registration follow-up (MB-06/07); verify unified UI (MB-22/23/24); protected OPEX frontend access and complete deployment (MB-17); P2P DEX source audit (MB-20/21); capability gap analysis and contributions (MB-25/26/29); integration contract and tests (MB-18/19/27/28). Other existing tasks remain open.
