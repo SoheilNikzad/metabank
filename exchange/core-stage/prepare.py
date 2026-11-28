@@ -17,7 +17,7 @@ for name in target:
     if name in no_vault:
         env.update(dict(v.split('=',1) for v in no_vault[name]['environment']))
     if name in ['accountant','eventlog','matching-gateway','market','wallet','api']:
-        env.update({'SPRING_CLOUD_VAULT_ENABLED':'false','SPRING_CLOUD_BOOTSTRAP_ENABLED':'false','dbusername':'opex','dbpassword':'${DB_PASS}','VAULT_HOST':'disabled','CUSTOM_MESSAGE_URL':'http://disabled.invalid','CUSTOM_MESSAGE_ENABLED':'false','CUSTOM_USER_LANGUAGE_ENABLED':'false'})
+        env.update({'SPRING_CLOUD_VAULT_ENABLED':'false','SPRING_CLOUD_BOOTSTRAP_ENABLED':'false','SPRING_CLOUD_CONSUL_CONFIG_ENABLED':'false','dbusername':'opex','dbpassword':'${DB_PASS}','VAULT_HOST':'disabled','CUSTOM_MESSAGE_URL':'http://disabled.invalid','CUSTOM_MESSAGE_ENABLED':'false','CUSTOM_USER_LANGUAGE_ENABLED':'false'})
     if 'JAVA_OPTS' in env:env['JAVA_OPTS']=re.sub(r' -agentlib:jdwp=\S+','',env['JAVA_OPTS'])
     if name.startswith('kafka-'):env['KAFKA_HEAP_OPTS']='-Xms256m -Xmx512m'
     if name in ['matching-engine','matching-gateway','wallet']:env['SYMBOLS']='BTC_USDT,ETH_USDT'
