@@ -1,0 +1,18 @@
+# One-off Flyway job for the isolated OPEX wallet sandbox.
+services:
+  wallet-migration:
+    image: flyway/flyway@sha256:50c7fdf13776e1d180f117d4c57133fceaa7d71761153058d43716bacdd401d3
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres-wallet:5432/opex
+      FLYWAY_USER: opex
+      FLYWAY_PASSWORD: ${DB_PASS:?}
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      FLYWAY_BASELINE_VERSION: "1"
+      FLYWAY_CLEAN_DISABLED: "true"
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+    volumes:
+      - "${OPEX_WALLET_MIGRATIONS:?}:/flyway/sql:ro"
+    networks:
+      - default
+    mem_limit: 512m
+    profiles: ["migration"]
