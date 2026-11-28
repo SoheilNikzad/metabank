@@ -6,6 +6,9 @@ services:
     volumes:
       - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/index.html:/var/www/opex/html/index.html:ro
       - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/manifest.json:/var/www/opex/html/assets/manifest.json:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/logo:/var/www/opex/html/assets/logo:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/favicon.ico:/var/www/opex/html/assets/favicon.ico:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/locales:/var/www/opex/html/assets/locales:ro
   admin-panel:
     environment:
       APP_TITLE: MetaBank Exchange Admin
@@ -13,3 +16,5 @@ services:
     volumes:
       - ${EXCHANGE_BRAND_DIR:?set brand directory}/admin-panel/index.html:/var/www/opex/html/index.html:ro
       - ${EXCHANGE_BRAND_DIR:?set brand directory}/admin-panel/manifest.json:/var/www/opex/html/assets/manifest.json:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/admin-panel/logo:/var/www/opex/html/assets/logo:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/admin-panel/favicon.ico:/var/www/opex/html/assets/favicon.ico:ro
