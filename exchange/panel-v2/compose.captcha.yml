@@ -1,0 +1,23 @@
+name: metabank-exchange-captcha
+services:
+  captcha:
+    image: metabank-exchange-captcha:2bb482b
+    restart: unless-stopped
+    environment:
+      CONSUL_HOST: consul
+      JAVA_OPTS: "-Xmx256m -XX:-UseContainerSupport -Djava.awt.headless=true"
+    networks:
+      core:
+        aliases: [metabank-exchange-captcha]
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: ["CMD-SHELL","curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+networks:
+  core:
+    external: true
+    name: metabank-opex-core_default

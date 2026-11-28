@@ -13,9 +13,9 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-05 | Product landing page | Complete — approved responsive portal redesigned and verified on GitHub Pages |
 | MB-06 | DNS propagation and Cloudflare activation | Pending domain registration visibility |
 | MB-07 | GitHub Pages, custom domain, HTTPS | Pages HTTPS live; custom domain pending |
-| MB-08 | ID service | Partial — published ID preview plus isolated OPEX Keycloak/PostgreSQL running; realm import, readiness and OIDC discovery verified; real APP integration and cross-domain SSO pending |
+| MB-08 | ID service | Partial — published ID preview plus isolated OPEX Keycloak/PostgreSQL running; realm import, readiness and OIDC discovery verified; official Panel v2 login UI and CAPTCHA service live internally; authorized user login, server-side CAPTCHA enforcement, real APP integration and cross-domain SSO pending |
 | MB-09 | MCP deployment | Pending recovery and validation of V0.1 |
-| MB-10 | API and eRPC integration | Partial — Ω·Π (Omega Pi) eRPC serves Tokenomist mainnet/testnet and read-only Polygon; all three verified from OPEX BC Gateway container; service integration pending |
+| MB-10 | API and eRPC integration | Partial — Ω·Π (Omega Pi) eRPC serves Tokenomist mainnet/testnet and read-only Polygon; all three verified from OPEX BC Gateway container; BSC, TRON and RAAKH Devnet subsequently added read-only; registry integration pending |
 | MB-11 | Explorer | Planned |
 | MB-12 | Integration and operational tests | Planned |
 | MB-13 | Technical documentation | Planned |
@@ -29,7 +29,7 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-21 | Rebrand P2P DEX and test on sandbox | Partial — branded preview published and mobile-tested; wallet and order actions disabled pending contract/network verification |
 | MB-22 | Four-market navigation | Complete — all four preview destinations verified on published mobile site; real trading remains pending |
 | MB-23 | Separate MetaBank Admin preview | Complete — independent /admin/ route and sample ID flow verified; real authorization remains pending |
-| MB-24 | Integrate OPEX admin navigation and functions | Partial — existing OPEX menu mapped into unified UI; live APIs and authorized access pending |
+| MB-24 | Integrate OPEX admin navigation and functions | Partial — official Panel v2 built, deployed privately with its own database, Redis, API proxy and CAPTCHA; login page HTTP 200 and anonymous dashboard protected; authenticated admin session and write authorization pending |
 | MB-25 | OTC CEX capability audit and upstream module contribution if needed | Partial — official OTC Compose, rate graph, OTC controller and wallet-based swap reserve/finalize identified; runtime validation pending |
 | MB-26 | OTC DEX / Swap capability audit and upstream module contribution if needed | Partial — existing OPEX swap routes use authenticated internal wallets; decentralized on-chain settlement not verified |
 | MB-27 | Integration Management | Partial — navigation and status pages only; service registry and health integration pending |
@@ -67,3 +67,5 @@ Config compatibility check: official legacy Config and Redis Stack started in is
 2026-11-28: MetaBank Exchange Config official Premium source 2bb482b built successfully; dedicated Redis and Config running, Consul registered, core and web gateway config endpoints HTTP 200. See exchange/config-stage/BUILD.md.
 
 2026-11-28: MB-18 — official Chain Scanner EVM source built; isolated scanner and database read probe on Omega healthy; real Tokenomist Testnet /block-number=847862 through Omega Pi. No deposit delivery enabled. Chain/asset registry, admin provisioning, signed webhook compatibility and receipt validation pending. See exchange/scanner-stage/README.md.
+
+2026-11-28: MB-08/17/24 — official OPEX Panel v2 (7c3310c) built with MetaBank branding and deployed in private staging; eight database migrations passed. Six new containers active including official Premium CAPTCHA. Market/config GET 200, anonymous admin GET 401, mutation POST 403, unknown route 403, CAPTCHA generation 200, login 200 and unauthenticated dashboard redirect 302. Existing Auth Gateway CAPTCHA_ENABLED=false unchanged. Real admin authentication, enforcement of CAPTCHA and secure access remain pending. No financial writes or network registration. See exchange/panel-v2/README.md.
