@@ -1,0 +1,40 @@
+{
+  "upstream_commit": "9ae8f362bc2c7ce94adb55cecffd225260071a47",
+  "candidates": {
+    "receipt": {
+      "patch": "receipt.patch",
+      "modified_files": {
+        "scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt": "8b6129373804eda7630fecbb6b5a1130e94e36e4894d8eafc1356aa98b660e1f",
+        "scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt": "467712c6a1e5edb3ca4fddbce0a4e68f7465f6a6e2ed2800aaf4a3466e450416",
+        "scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt": "577bc4307a7329103f74b99b2108eca858051c7a12e1900754a3a8b8d33a3fe3"
+      },
+      "built_jar_sha256": "de32478852a80f26263695c451af3967dc634c554d83b3231ddb2f1741b27435",
+      "deployed": false,
+      "test_result": "TOTAL 6 passed, 0 failed"
+    },
+    "event": {
+      "patch": "event.patch",
+      "modified_files": {
+        "scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt": "da2d11d2f70bcb6983ad274f3891c818363c4aab6461a411dc8394e3b8a7ee39",
+        "scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt": "467712c6a1e5edb3ca4fddbce0a4e68f7465f6a6e2ed2800aaf4a3466e450416",
+        "scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuard.kt": "6ccc5badf6b2022fe097f730714c3f3462a9446f966c6cc547eedfbda128047f",
+        "scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt": "577bc4307a7329103f74b99b2108eca858051c7a12e1900754a3a8b8d33a3fe3",
+        "scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuardTest.kt": "d980413e51b9a478291746b3d60ba2dd5e4ff37532490c74fd159023b723852a"
+      },
+      "built_jar_sha256": "fe5db7d7cc585d7efa5f95070089976575739b5d0a5794d2f895bf5f0835be71",
+      "deployed": false,
+      "test_result": "TOTAL 18 passed, 0 failed"
+    },
+    "delivery": {
+      "patch": "delivery.patch",
+      "modified_files": {
+        "scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/config/InitializeService.kt": "3975687cc33f5bd5f00cf64fb02ddc7d903dca63b0d58087444c36b4c285f1f6",
+        "scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/proxy/WebhookProxy.kt": "c0ba8759ed79c401601ce7a9458f3c7ad293adfb17e9606e858c5a71188488ef",
+        "scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/service/WebhookService.kt": "8caf1752d25e26c530f1a71dd605762d3e306ab9ab8eb66c78fbc280a9593f8b"
+      },
+      "built_jar_sha256": "92190cc3b862585fb83587a2d086607ad5ae7b7c8c3915b3d8d3f6e324c8de3c",
+      "deployed": false,
+      "test_result": "Build passed; behavioral tests pending"
+    }
+  }
+}

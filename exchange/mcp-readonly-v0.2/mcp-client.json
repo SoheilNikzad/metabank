@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "metabank-exchange": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/absolute/path/to/exchange/mcp-readonly-v0.2/server.py"
+      ]
+    }
+  }
+}

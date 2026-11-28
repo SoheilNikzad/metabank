@@ -1,0 +1,86 @@
+diff --git a/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/config/InitializeService.kt b/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/config/InitializeService.kt
+index 07bd95f..a3ce4d0 100644
+--- a/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/config/InitializeService.kt
++++ b/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/config/InitializeService.kt
+@@ -23,7 +23,7 @@ class InitializeService(private val webhookRepository: WebhookRepository) {
+     private suspend fun addWebhooks() {
+         //TODO move to preferences
+         runCatching {
+-            webhookRepository.save(WebhookModel("http://bc-gateway:8080/wallet-sync", name = "bc-gateway"))
++            webhookRepository.save(WebhookModel("http://bc-gateway:8080/wallet-sync", isEnabled = false, name = "bc-gateway"))
+                 .awaitSingleOrNull()
+         }
+     }
+diff --git a/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/proxy/WebhookProxy.kt b/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/proxy/WebhookProxy.kt
+index e65f6a2..f7cc8be 100644
+--- a/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/proxy/WebhookProxy.kt
++++ b/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/proxy/WebhookProxy.kt
+@@ -4,6 +4,7 @@ import co.nilin.opex.chainscanner.liaison.data.Token
+ import co.nilin.opex.chainscanner.liaison.data.Transfer
+ import kotlinx.coroutines.reactive.awaitFirstOrNull
+ import org.slf4j.LoggerFactory
++import org.springframework.http.HttpStatus
+ import org.springframework.http.HttpHeaders
+ import org.springframework.http.MediaType
+ import org.springframework.stereotype.Component
+@@ -19,8 +20,7 @@ class WebhookProxy(private val webClient: WebClient) {
+     suspend fun callWebhook(url: String, transfers: List<Transfer>, token: String?) {
+         val uri = URI.create(url).normalize()
+         logger.info("Sending to $url ...")
+-        try {
+-            webClient.put()
++        val response = webClient.put()
+                 .uri(uri)
+                 .contentType(MediaType.APPLICATION_JSON)
+                 .headers { httpHeaders ->
+@@ -29,11 +29,9 @@ class WebhookProxy(private val webClient: WebClient) {
+                 .bodyValue(transfers)
+                 .retrieve()
+                 .onStatus({ t -> t.isError }, { it.createException() })
+-                .bodyToMono<Void>()
+-                .awaitFirstOrNull()
+-        } catch (e: Exception) {
+-            logger.error("Unable to send ${transfers.size} transfers to $url", e)
+-        }
++                .toBodilessEntity()
++                .awaitFirstOrNull() ?: error("No HTTP acknowledgment")
++        check(response.statusCode.is2xxSuccessful) { "Webhook delivery not acknowledged" }
+     }
+ 
+ }
+\ No newline at end of file
+diff --git a/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/service/WebhookService.kt b/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/service/WebhookService.kt
+index f5ec4ab..34f6eda 100644
+--- a/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/service/WebhookService.kt
++++ b/scanner-liaison/src/main/kotlin/co/nilin/opex/chainscanner/liaison/service/WebhookService.kt
+@@ -29,11 +29,14 @@ class WebhookService(
+     @Value("\${app.auth.client-secret}")
+     private lateinit var clientSecret: String
+ 
++    @Value("\${app.delivery.enabled:false}")
++    private var deliveryEnabled: Boolean = false
++
+     private val logger = LoggerFactory.getLogger(WebhookService::class.java)
+ 
+     @Scheduled(initialDelay = 60000, fixedDelay = 5000)
+     fun callWebhook() {
+-        var token: String? = null
++        if (!deliveryEnabled) return
+         runBlocking {
+             logger.info("Running scheduled webhook service")
+             val transferModels = transferRepository.findEarliestTransfers(1000)
+@@ -49,7 +52,14 @@ class WebhookService(
+             val webhooks = webhookRepository.findAllEnabled().collectList().awaitFirstOrElse { emptyList() }
+ 
+             logger.info("Sending ${transfers.size} transfers to ${webhooks.size} webhooks")
++            // The old batch transport has no per-destination acknowledgment state.
++            // Retain every row until exactly one destination explicitly accepts delivery.
++            if (webhooks.size != 1) {
++                logger.warn("Delivery disabled for absent or multiple destinations; retaining queue")
++                return@runBlocking
++            }
+             webhooks.forEach {
++                var token: String? = null
+                 if (it.isSecured == true) {
+                     logger.info("webhook is secured, going to get access token")
+                     token = authProxy.getToken(AuthRequest(clientId, clientSecret)).data.accessToken

@@ -1,0 +1,74 @@
+diff --git a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt
+index a66636f..5c4c894 100644
+--- a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt
++++ b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt
+@@ -17,7 +17,17 @@ class ChainServiceImpl(private val web3j: Web3j) : ChainService<List<Transaction
+         val bn = DefaultBlockParameterNumber(blockNumber)
+         web3j.ethGetBlockByNumber(bn, true).sendAsync().toMono().awaitSingle().block
+     }.onFailure(ExceptionHandling::detectRateLimit).map { block ->
+-        block.transactions.filterIsInstance<Transaction>().filter { !it.to.isNullOrBlank() }.toList()
++        val candidates = block.transactions.filterIsInstance<Transaction>().filter { !it.to.isNullOrBlank() }
++        val accepted = mutableListOf<Transaction>()
++        for (tx in candidates) {
++            val result = web3j.ethGetTransactionReceipt(tx.hash).sendAsync().toMono().awaitSingle()
++            check(!result.hasError()) { "Receipt RPC error for ${tx.hash}" }
++            val receipt = result.transactionReceipt.orElseThrow {
++                IllegalStateException("Missing receipt for ${tx.hash}; retry block")
++            }
++            if (ReceiptGuard.accepts(tx, receipt)) accepted.add(tx)
++        }
++        accepted.toList()
+     }.getOrThrow()
+ 
+     override suspend fun getLatestBlock(): BigInteger = runCatching {
+diff --git a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt
+new file mode 100644
+index 0000000..a3429f1
+--- /dev/null
++++ b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt
+@@ -0,0 +1,20 @@
++package co.nilin.opex.chainscanner.ethereum.service
++
++import org.web3j.protocol.core.methods.response.Transaction
++import org.web3j.protocol.core.methods.response.TransactionReceipt
++
++internal object ReceiptGuard {
++    fun accepts(tx: Transaction, receipt: TransactionReceipt): Boolean {
++        check(!tx.hash.isNullOrBlank() && tx.hash.equals(receipt.transactionHash, ignoreCase = true)) {
++            "Receipt transaction mismatch"
++        }
++        check(!tx.blockHash.isNullOrBlank() && tx.blockHash.equals(receipt.blockHash, ignoreCase = true)) {
++            "Receipt block mismatch; retry block"
++        }
++        return when (receipt.status?.lowercase()) {
++            "0x1" -> true
++            "0x0" -> false
++            else -> throw IllegalStateException("Missing or unsupported receipt status")
++        }
++    }
++}
+diff --git a/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt b/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt
+new file mode 100644
+index 0000000..abbbdeb
+--- /dev/null
++++ b/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt
+@@ -0,0 +1,19 @@
++package co.nilin.opex.chainscanner.ethereum.service
++
++import org.junit.jupiter.api.Assertions.*
++import org.junit.jupiter.api.Test
++import org.web3j.protocol.core.methods.response.Transaction
++import org.web3j.protocol.core.methods.response.TransactionReceipt
++
++class ReceiptGuardTest {
++    private fun tx() = Transaction().apply { hash = "0xabc"; blockHash = "0xdef" }
++    private fun receipt(s: String?) = TransactionReceipt().apply {
++        transactionHash = "0xabc"; blockHash = "0xdef"; status = s
++    }
++    @Test fun successfulAccepted() { assertTrue(ReceiptGuard.accepts(tx(), receipt("0x1"))) }
++    @Test fun revertedRejected() { assertFalse(ReceiptGuard.accepts(tx(), receipt("0x0"))) }
++    @Test fun missingStatusFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt(null)) } }
++    @Test fun unknownStatusFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt("0x2")) } }
++    @Test fun wrongTransactionFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt("0x1").apply { transactionHash = "0x123" }) } }
++    @Test fun wrongBlockFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt("0x1").apply { blockHash = "0x456" }) } }
++}

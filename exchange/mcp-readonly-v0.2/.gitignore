@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+health-live.json
+networks-live.json
+operational-status.json
+operational-status.tmp

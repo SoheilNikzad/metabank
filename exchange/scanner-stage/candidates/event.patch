@@ -1,0 +1,165 @@
+diff --git a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt
+index a66636f..92b04c2 100644
+--- a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt
++++ b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ChainServiceImpl.kt
+@@ -17,7 +17,17 @@ class ChainServiceImpl(private val web3j: Web3j) : ChainService<List<Transaction
+         val bn = DefaultBlockParameterNumber(blockNumber)
+         web3j.ethGetBlockByNumber(bn, true).sendAsync().toMono().awaitSingle().block
+     }.onFailure(ExceptionHandling::detectRateLimit).map { block ->
+-        block.transactions.filterIsInstance<Transaction>().filter { !it.to.isNullOrBlank() }.toList()
++        val candidates = block.transactions.filterIsInstance<Transaction>().filter { !it.to.isNullOrBlank() }
++        val accepted = mutableListOf<Transaction>()
++        for (tx in candidates) {
++            val result = web3j.ethGetTransactionReceipt(tx.hash).sendAsync().toMono().awaitSingle()
++            check(!result.hasError()) { "Receipt RPC error for ${tx.hash}" }
++            val receipt = result.transactionReceipt.orElseThrow {
++                IllegalStateException("Missing receipt for ${tx.hash}; retry block")
++            }
++            if (ReceiptGuard.accepts(tx, receipt) && TransferEventGuard.accepts(tx, receipt)) accepted.add(tx)
++        }
++        accepted.toList()
+     }.getOrThrow()
+ 
+     override suspend fun getLatestBlock(): BigInteger = runCatching {
+diff --git a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt
+new file mode 100644
+index 0000000..a3429f1
+--- /dev/null
++++ b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuard.kt
+@@ -0,0 +1,20 @@
++package co.nilin.opex.chainscanner.ethereum.service
++
++import org.web3j.protocol.core.methods.response.Transaction
++import org.web3j.protocol.core.methods.response.TransactionReceipt
++
++internal object ReceiptGuard {
++    fun accepts(tx: Transaction, receipt: TransactionReceipt): Boolean {
++        check(!tx.hash.isNullOrBlank() && tx.hash.equals(receipt.transactionHash, ignoreCase = true)) {
++            "Receipt transaction mismatch"
++        }
++        check(!tx.blockHash.isNullOrBlank() && tx.blockHash.equals(receipt.blockHash, ignoreCase = true)) {
++            "Receipt block mismatch; retry block"
++        }
++        return when (receipt.status?.lowercase()) {
++            "0x1" -> true
++            "0x0" -> false
++            else -> throw IllegalStateException("Missing or unsupported receipt status")
++        }
++    }
++}
+diff --git a/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuard.kt b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuard.kt
+new file mode 100644
+index 0000000..162373c
+--- /dev/null
++++ b/scanners/ethereum-scanner-app/src/main/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuard.kt
+@@ -0,0 +1,42 @@
++package co.nilin.opex.chainscanner.ethereum.service
++
++import org.web3j.protocol.core.methods.response.Transaction
++import org.web3j.protocol.core.methods.response.TransactionReceipt
++import java.math.BigInteger
++
++internal object TransferEventGuard {
++    const val TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
++    private val address = Regex("0x[0-9a-f]{40}")
++    private val word = Regex("0x[0-9a-f]{64}")
++    private val direct = Regex("0xa9059cbb0{24}[0-9a-f]{104}")
++
++    fun accepts(tx: Transaction, receipt: TransactionReceipt): Boolean {
++        val input = tx.input?.lowercase() ?: return false
++        if (input == "0x") return true
++        if (!direct.matches(input)) return false
++        val contract = tx.to?.lowercase() ?: return false
++        val sender = tx.from?.lowercase() ?: return false
++        if (!address.matches(contract) || !address.matches(sender)) return false
++        val recipient = "0x" + input.substring(34, 74)
++        val amount = BigInteger(input.substring(74), 16)
++        if (amount.signum() <= 0 || recipient == "0x" + "0".repeat(40)) return false
++        val logs = receipt.logs ?: throw IllegalStateException("Missing receipt logs")
++        val matching = logs.filter { log ->
++            log.address?.equals(contract, ignoreCase = true) == true &&
++                log.topics?.firstOrNull()?.equals(TOPIC, ignoreCase = true) == true
++        }
++        // The legacy model identifies transfers by transaction, not log index.
++        // Conservatively reject ambiguous same-contract events rather than credit an incorrect amount.
++        if (matching.size != 1) return false
++        val log = matching.single()
++        if (log.isRemoved || log.transactionHash?.equals(tx.hash, ignoreCase = true) != true ||
++            log.blockHash?.equals(tx.blockHash, ignoreCase = true) != true) return false
++        val topics = log.topics.map { it.lowercase() }
++        val data = log.data?.lowercase() ?: return false
++        if (topics.size != 3 || !word.matches(data)) return false
++        val fromTopic = "0x" + "0".repeat(24) + sender.removePrefix("0x")
++        val toTopic = "0x" + "0".repeat(24) + recipient.removePrefix("0x")
++        return topics[1] == fromTopic && topics[2] == toTopic &&
++            BigInteger(data.removePrefix("0x"), 16) == amount
++    }
++}
+diff --git a/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt b/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt
+new file mode 100644
+index 0000000..abbbdeb
+--- /dev/null
++++ b/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/ReceiptGuardTest.kt
+@@ -0,0 +1,19 @@
++package co.nilin.opex.chainscanner.ethereum.service
++
++import org.junit.jupiter.api.Assertions.*
++import org.junit.jupiter.api.Test
++import org.web3j.protocol.core.methods.response.Transaction
++import org.web3j.protocol.core.methods.response.TransactionReceipt
++
++class ReceiptGuardTest {
++    private fun tx() = Transaction().apply { hash = "0xabc"; blockHash = "0xdef" }
++    private fun receipt(s: String?) = TransactionReceipt().apply {
++        transactionHash = "0xabc"; blockHash = "0xdef"; status = s
++    }
++    @Test fun successfulAccepted() { assertTrue(ReceiptGuard.accepts(tx(), receipt("0x1"))) }
++    @Test fun revertedRejected() { assertFalse(ReceiptGuard.accepts(tx(), receipt("0x0"))) }
++    @Test fun missingStatusFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt(null)) } }
++    @Test fun unknownStatusFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt("0x2")) } }
++    @Test fun wrongTransactionFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt("0x1").apply { transactionHash = "0x123" }) } }
++    @Test fun wrongBlockFailsClosed() { assertThrows(IllegalStateException::class.java) { ReceiptGuard.accepts(tx(), receipt("0x1").apply { blockHash = "0x456" }) } }
++}
+diff --git a/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuardTest.kt b/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuardTest.kt
+new file mode 100644
+index 0000000..a51e29a
+--- /dev/null
++++ b/scanners/ethereum-scanner-app/src/test/kotlin/co/nilin/opex/chainscanner/ethereum/service/TransferEventGuardTest.kt
+@@ -0,0 +1,37 @@
++package co.nilin.opex.chainscanner.ethereum.service
++
++import org.junit.jupiter.api.Assertions.*
++import org.junit.jupiter.api.Test
++import org.web3j.protocol.core.methods.response.Transaction
++import org.web3j.protocol.core.methods.response.TransactionReceipt
++import org.web3j.protocol.core.methods.response.Log
++
++class TransferEventGuardTest {
++    private val sender = "0x" + "1".repeat(40)
++    private val recipient = "0x" + "2".repeat(40)
++    private val token = "0x" + "3".repeat(40)
++    private fun topic(a: String) = "0x" + "0".repeat(24) + a.substring(2)
++    private fun word(n: Int) = n.toString(16).padStart(64,'0')
++    private fun tx() = Transaction().apply {
++        hash="0xabc"; blockHash="0xdef"; from=sender; to=token
++        input="0xa9059cbb"+topic(recipient).substring(2)+word(10)
++    }
++    private fun event() = Log().apply {
++        address=token; transactionHash="0xabc"; blockHash="0xdef"
++        topics=listOf(TransferEventGuard.TOPIC,topic(sender),topic(recipient))
++        data="0x"+word(10)
++    }
++    private fun receipt(vararg e: Log) = TransactionReceipt().apply { logs=e.toList() }
++    @Test fun exactEventAccepted() { assertTrue(TransferEventGuard.accepts(tx(),receipt(event()))) }
++    @Test fun absentEventRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt())) }
++    @Test fun foreignContractRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { address=sender }))) }
++    @Test fun wrongAmountRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { data="0x"+word(9) }))) }
++    @Test fun wrongSenderRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { topics=listOf(TransferEventGuard.TOPIC,topic(token),topic(recipient)) }))) }
++    @Test fun wrongRecipientRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { topics=listOf(TransferEventGuard.TOPIC,topic(sender),topic(token)) }))) }
++    @Test fun ambiguousEventsRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event(),event()))) }
++    @Test fun removedEventRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { isRemoved=true }))) }
++    @Test fun wrongBlockRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { blockHash="0x123" }))) }
++    @Test fun wrongTransactionRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { transactionHash="0x123" }))) }
++    @Test fun nftShapeRejected() { assertFalse(TransferEventGuard.accepts(tx(),receipt(event().apply { topics=topics+listOf("0x"+word(1)) }))) }
++    @Test fun nativeUnchanged() { assertTrue(TransferEventGuard.accepts(tx().apply { input="0x" },receipt())) }
++}
