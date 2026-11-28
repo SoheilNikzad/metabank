@@ -4,3 +4,6 @@ Run prepare.py with the upstream core directory and existing identity runtime di
 
 ## Wallet bootstrap
 Use wallet-migration.yml as a one-off job only for the isolated sandbox. Set OPEX_WALLET_MIGRATIONS to the locked wallet-persister-postgres migration directory, use the same private core-stage.env and Compose project. Confirm the database target and verify migration checksums against the deployed image. Stop wallet, run the official Flyway migrate then validate job, and restart wallet. Never run clean or alter production databases. See RESULTS.md for tested results.
+
+## Active project name
+MetaBank Exchange is the product; OPEX is the engine. Use `exchange/core-stage/exchange-compose.sh` from the canonical repository for the existing deployment. It sets project `metabank-exchange` and reuses the private runtime retained-storage.yml. Legacy volume/network resource names are deliberately retained to preserve data. Do not start the stopped former project alongside the active project, and never run down -v. The old containers have restart disabled and are retained for rollback only.
