@@ -9,3 +9,5 @@ Official OPEX BC Gateway and separate PostgreSQL deployed; 6 migrations applied 
 Architecture decision: the official OPEX Chain Scanner belongs to the MetaBank Exchange engine. It is not the engine of Omega Psi; that separate product remains planned.
 
 2026-11-28: BNB Smart Chain (56) and TRON (728126428) added to existing Omega Pi eRPC with read-only allowlists. Staged then verified all five chain IDs and block heights; BC Gateway can query both new routes. TRON is only its Ethereum-compatible JSON-RPC subset, not a replacement for its native wallet API or TRON scanner. No exchange registry, deposit, withdrawal, or signing enabled. Original config backed up privately.
+
+2026-11-28: RAAKH Devnet (919193, KHAS) added as read-only RPC after independent stage validation of all six chains. Local OP Stack development network, no finality verification, no exchange registry or deposit credit. Do not treat unsafe sequencer blocks as finalized funds.

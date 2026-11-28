@@ -50,6 +50,17 @@
       "rpcVerified": true,
       "readOnly": true,
       "opexRegistered": false
+    },
+    {
+      "name": "RAAKH Devnet",
+      "chainId": 919193,
+      "source": "isolated local OP Stack devnet",
+      "path": "/main/evm/919193",
+      "nativeSymbol": "KHAS",
+      "rpcVerified": true,
+      "readOnly": true,
+      "opexRegistered": false,
+      "finalityVerified": false
     }
   ]
 }
