@@ -1,0 +1,20 @@
+name: metabank-exchange-config-probe
+services:
+  redis-config:
+    image: redis/redis-stack@sha256:5d5154123426693540ea6c1d9e638eae2bf2024879c839db6fcfdd7717e817c7
+    volumes:
+      - config-probe-data:/data
+    mem_limit: 512m
+  config:
+    image: ghcr.io/opexdev/config@sha256:bc15287b342c5a3e9ebe44f66f56d5ba2773ae233f682ae83b6da63923e30102
+    environment:
+      JAVA_OPTS: -Xmx256m -XX:-UseContainerSupport
+      REDIS_HOST: redis-config
+    depends_on:
+      - redis-config
+    mem_limit: 768m
+networks:
+  default:
+    internal: true
+volumes:
+  config-probe-data:
