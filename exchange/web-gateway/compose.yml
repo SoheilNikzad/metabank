@@ -1,0 +1,17 @@
+name: metabank-exchange-web
+services:
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - core
+      - frontend
+networks:
+  core:
+    external: true
+    name: metabank-opex-core_default
+  frontend:
+    external: true
+    name: metabank-exchange-smoke_default
