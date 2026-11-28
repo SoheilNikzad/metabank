@@ -13,7 +13,7 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-05 | Product landing page | Complete — approved responsive portal redesigned and verified on GitHub Pages |
 | MB-06 | DNS propagation and Cloudflare activation | Pending domain registration visibility |
 | MB-07 | GitHub Pages, custom domain, HTTPS | Pages HTTPS live; custom domain pending |
-| MB-08 | ID service | Partial — separate ID and APP preview published; sample login, logout and tab session verified; real authentication and cross-domain SSO pending |
+| MB-08 | ID service | Partial — published ID preview plus isolated OPEX Keycloak/PostgreSQL running; realm import, readiness and OIDC discovery verified; real APP integration and cross-domain SSO pending |
 | MB-09 | MCP deployment | Pending recovery and validation of V0.1 |
 | MB-10 | API and eRPC integration | Planned |
 | MB-11 | Explorer | Planned |
@@ -22,15 +22,15 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-14 | Pitch deck 0.9.5 | Planned |
 | MB-15 | Crypto ID (CID) service | Planned; architecture entry added |
 | MB-16 | Pin OPEX sources and prepare deployment | Complete — all three official revisions cloned and verified; sandbox Compose validated |
-| MB-17 | Deploy OPEX core, web application and admin panel on Omega | Partial — seven isolated containers running; matching engine healthy, both frontend HTTP checks passed; full core and pinned-source builds pending |
+| MB-17 | Deploy OPEX core, web application and admin panel on Omega | Partial — seven smoke containers plus two isolated OPEX identity containers running; matching engine, frontend HTTP, PostgreSQL and OIDC discovery verified; full core and pinned-source builds pending |
 | MB-18 | Integrate Exchange with ID, accounting and MetaBank services via official OPEX interfaces | Planned — preserve OPEX services, data ownership and upgrade compatibility |
 | MB-19 | Sandbox trading tests and API/MCP integration | Planned |
-| MB-20 | Recover P2P DEX source | Partial — original HTML and ABI located in SoheilNikzad/soheil/p2pdex; audit and import pending |
+| MB-20 | Recover P2P DEX source | Complete — original HTML and ABI imported byte-for-byte; preliminary frontend audit recorded; contract review remains MB-21 |
 | MB-21 | Rebrand P2P DEX and test on sandbox | Planned |
 | MB-22 | Four-market navigation | Complete — all four preview destinations verified on published mobile site; real trading remains pending |
 | MB-23 | Separate MetaBank Admin preview | Complete — independent /admin/ route and sample ID flow verified; real authorization remains pending |
 | MB-24 | Integrate OPEX admin navigation and functions | Partial — existing OPEX menu mapped into unified UI; live APIs and authorized access pending |
-| MB-25 | OTC CEX capability audit and upstream module contribution if needed | Planned |
+| MB-25 | OTC CEX capability audit and upstream module contribution if needed | Partial — official OTC Compose, currency graph, rate models and tests identified; functionality and dependencies still need validation |
 | MB-26 | OTC DEX / Swap capability audit and upstream module contribution if needed | Planned |
 | MB-27 | Integration Management | Partial — navigation and status pages only; service registry and health integration pending |
 | MB-28 | Accounting, identity and permissions interoperability | Planned — use documented interfaces, no replacement of OPEX core |
@@ -49,3 +49,5 @@ UI verification: published revision `93fc94276a0e41be5d23fc15c5766f9f2799e3c9`. 
 All four market modules are intended to be delivered under OPEX. Only existing OPEX functionality may be described as such today. RAAKH P2P DEX is a candidate contribution, not yet an accepted OPEX module. Preserve upstream core and official API, identity, accounting and wallet boundaries. Priorities: domain registration follow-up (MB-06/07); verify unified UI (MB-22/23/24); protected OPEX frontend access and complete deployment (MB-17); P2P DEX source audit (MB-20/21); capability gap analysis and contributions (MB-25/26/29); integration contract and tests (MB-18/19/27/28). Other existing tasks remain open.
 
 Verification: published UI revision `2f5e1b3a009989ab2a1bc254f269024288ade006`: all four market destinations at 390 px, independent admin route and thirteen admin destinations at 1366 px passed with zero captured JS and HTTP errors. A combined local test timed out during navigation; isolated local and published tests passed. Existing OPEX source trees remain clean. DNS still NXDOMAIN and RDAP 404 at the last check. Historical V3 remains available at /demo/; the main market now presents module status rather than simulated orders.
+
+Identity stage: OPEX Keycloak 26.1.5 realm import and internal OIDC discovery succeeded; readiness HTTP 200 with database UP. Separate private sandbox configuration, no published ports or real account integration. Original OPEX repos unchanged. P2P source retained as non-executable text pending contract checks.
