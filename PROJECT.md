@@ -22,7 +22,7 @@ Canonical repository: `SoheilNikzad/metabank`. Static hosting: GitHub Pages. Run
 | MB-14 | Pitch deck 0.9.5 | Planned |
 | MB-15 | Crypto ID (CID) service | Planned; architecture entry added |
 | MB-16 | Pin OPEX sources and prepare deployment | Complete — all three official revisions cloned and verified; sandbox Compose validated |
-| MB-17 | Deploy OPEX core, web application and admin panel on Omega | In progress — isolated official-image smoke test initiated; full pinned-source build pending |
+| MB-17 | Deploy OPEX core, web application and admin panel on Omega | Partial — seven isolated containers running; matching engine healthy, both frontend HTTP checks passed; full core and pinned-source builds pending |
 | MB-18 | Integrate Exchange with ID, accounting and MetaBank services | Planned |
 | MB-19 | Sandbox trading tests and API/MCP integration | Planned |
 
