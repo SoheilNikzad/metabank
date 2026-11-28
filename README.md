@@ -10,6 +10,7 @@ The V3 demo was imported from SoheilNikzad/soheil at commit 3774034fa72572c11675
 - metabank.money — product website
 - app.metabank.money — banking interface
 - id.metabank.money — identity
+- cid.metabank.money — Crypto ID (planned; separate from ID; integration to be defined)
 - demo.metabank.money — simulated demo
 - mcp.metabank.money — MCP server
 - api.metabank.money — API
