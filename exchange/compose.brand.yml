@@ -1,0 +1,15 @@
+services:
+  web-app:
+    environment:
+      APP_TITLE: MetaBank Exchange
+      DESCRIPTION: MetaBank Exchange sandbox
+    volumes:
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/index.html:/var/www/opex/html/index.html:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/web-app/manifest.json:/var/www/opex/html/assets/manifest.json:ro
+  admin-panel:
+    environment:
+      APP_TITLE: MetaBank Exchange Admin
+      DESCRIPTION: MetaBank Exchange Admin sandbox
+    volumes:
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/admin-panel/index.html:/var/www/opex/html/index.html:ro
+      - ${EXCHANGE_BRAND_DIR:?set brand directory}/admin-panel/manifest.json:/var/www/opex/html/assets/manifest.json:ro
